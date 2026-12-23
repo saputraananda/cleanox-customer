@@ -1,10 +1,10 @@
-import logoLight from '../assets/cleanox-logo-light.png';
+import logo from '../assets/cleanox-logo.webp';
 
-// Logo transparan versi latar gelap (navy menjadi putih, hijau tetap).
+// Logo berwarna (teks navy): paling jelas di latar terang; di latar navy bagian navy-nya menyatu dengan latar.
 export default function BrandLogo({ height }) {
   return (
     <img
-      src={logoLight}
+      src={logo}
       alt="Cleanox Total Care For Happy Life"
       style={{ display: 'block', height, width: 'auto' }}
     />

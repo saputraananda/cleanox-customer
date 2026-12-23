@@ -22,7 +22,7 @@ export default function TrackingHero({ order, theme }) {
       <div className="relative mx-auto max-w-5xl">
       <div className="relative flex items-center justify-between">
         <Link
-          to="/"
+          to="/lacak"
           aria-label="Kembali ke Lacak Nota"
           className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.14]"
         >
