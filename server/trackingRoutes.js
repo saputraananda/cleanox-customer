@@ -1,5 +1,5 @@
 import express from 'express';
-import { normalizeNota } from './config.js';
+import { isNotaAllowed, normalizeNota } from './config.js';
 import { isValidAccessCode, verifyPhotoSignature } from './accessCode.js';
 import { RECEIVED_PHOTO_STAGE, findReceivedPhotoFile, mapHomeService, mapTakeHome } from './trackingMapper.js';
 import { isSafeAvatarPath } from './technicianPhoto.js';
@@ -76,7 +76,7 @@ export function createTrackingRoutes({ config, repository, limiter, ipLimiter })
       const limiterKey = `${clientKey}|${nota}`;
       if (limiter.isBlocked(limiterKey)) return response.status(429).json({ message: RATE_LIMIT_MESSAGE });
 
-      const transaction = config.testNotas.includes(nota) ? await repository.findTransaction(nota) : null;
+      const transaction = isNotaAllowed(config, nota) ? await repository.findTransaction(nota) : null;
       if (!transaction || !isValidAccessCode(config.codeSecret, nota, code)) {
         limiter.recordFailure(limiterKey);
         return response.status(403).json({ message: GENERIC_FAILURE_MESSAGE });
@@ -95,7 +95,7 @@ export function createTrackingRoutes({ config, repository, limiter, ipLimiter })
       const nota = normalizeNota(request.params.nota);
       const { stage } = request.params;
       const { exp, sig } = request.query;
-      if (!config.testNotas.includes(nota) || stage !== RECEIVED_PHOTO_STAGE || !verifyPhotoSignature(config.codeSecret, nota, stage, exp, sig, 'takehome')) {
+      if (!isNotaAllowed(config, nota) || stage !== RECEIVED_PHOTO_STAGE || !verifyPhotoSignature(config.codeSecret, nota, stage, exp, sig, 'takehome')) {
         return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
       }
 
@@ -116,7 +116,7 @@ export function createTrackingRoutes({ config, repository, limiter, ipLimiter })
       const nota = normalizeNota(request.params.nota);
       const { photoId } = request.params;
       const { exp, sig } = request.query;
-      if (!config.testNotas.includes(nota) || !/^\d+$/.test(photoId) || !verifyPhotoSignature(config.codeSecret, nota, photoId, exp, sig, 'homeservice')) {
+      if (!isNotaAllowed(config, nota) || !/^\d+$/.test(photoId) || !verifyPhotoSignature(config.codeSecret, nota, photoId, exp, sig, 'homeservice')) {
         return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
       }
 
@@ -136,7 +136,7 @@ export function createTrackingRoutes({ config, repository, limiter, ipLimiter })
       const nota = normalizeNota(request.params.nota);
       const { employeeId } = request.params;
       const { exp, sig } = request.query;
-      if (!config.testNotas.includes(nota) || !/^\d+$/.test(employeeId) || !verifyPhotoSignature(config.codeSecret, nota, employeeId, exp, sig, 'technician')) {
+      if (!isNotaAllowed(config, nota) || !/^\d+$/.test(employeeId) || !verifyPhotoSignature(config.codeSecret, nota, employeeId, exp, sig, 'technician')) {
         return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
       }
 

@@ -3,7 +3,7 @@ import 'dotenv/config';
 const REQUIRED_VARIABLES = [
   'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASS', 'DB_NAME',
   'ALORA_DB_HOST', 'ALORA_DB_PORT', 'ALORA_DB_USER', 'ALORA_DB_PASS', 'ALORA_DB_NAME',
-  'TRACKING_CODE_SECRET', 'TEST_NOTAS', 'TAKEHOME_PHOTO_SOURCE_URL', 'CLEANOX_PHOTO_SERVICE_KEY_CURRENT',
+  'TRACKING_CODE_SECRET', 'TAKEHOME_PHOTO_SOURCE_URL', 'CLEANOX_PHOTO_SERVICE_KEY_CURRENT',
 ];
 // sama dengan batas di cleanox-app: kunci yang lebih pendek ditolak di sana (503)
 const MIN_PHOTO_SERVICE_KEY_LENGTH = 32;
@@ -12,6 +12,10 @@ const stripTrailingSlashes = (url) => url.replace(/\/+$/, '');
 
 export function normalizeNota(value) {
   return String(value ?? '').trim().toUpperCase().slice(0, 40);
+}
+
+export function isNotaAllowed(config, nota) {
+  return config.testNotas.length === 0 || config.testNotas.includes(nota);
 }
 
 export function loadConfig(environment = process.env) {
@@ -23,8 +27,8 @@ export function loadConfig(environment = process.env) {
     throw new Error(`CLEANOX_PHOTO_SERVICE_KEY_CURRENT minimal ${MIN_PHOTO_SERVICE_KEY_LENGTH} karakter.`);
   }
 
-  const testNotas = environment.TEST_NOTAS.split(',').map(normalizeNota).filter(Boolean);
-  if (testNotas.length !== 2) throw new Error('TEST_NOTAS harus berisi tepat dua nota (1 home service, 1 take home).');
+  // kosong = semua nota boleh dibuka; terisi = hanya nota itu (peluncuran bertahap)
+  const testNotas = String(environment.TEST_NOTAS ?? '').split(',').map(normalizeNota).filter(Boolean);
 
   // jumlah proxy tepercaya di depan server (0 = tidak ada); menentukan cara IP pengunjung dibaca
   const trustProxyHops = String(environment.TRUST_PROXY_HOPS ?? '').trim() === '' ? 0 : Number(environment.TRUST_PROXY_HOPS);
