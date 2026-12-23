@@ -42,9 +42,7 @@ export default function LoginPage() {
               <div className="absolute -right-[70px] -top-[60px] h-60 w-60 rounded-full bg-[rgba(124,194,58,0.14)]" />
               <div className="absolute -bottom-10 -left-[90px] h-[220px] w-[220px] rounded-full bg-white/5" />
             </div>
-            <h1 className="relative m-0 max-w-[230px] text-3xl font-extrabold leading-[1.15] text-white">
-              Selamat Datang di Cleanox
-            </h1>
+            <h1 className="relative m-0 whitespace-nowrap text-2xl font-extrabold leading-[1.15] text-white">Welcome to Cleanox</h1>
             <p className="relative m-0 mt-2 text-sm text-[#CFE0F0]">Total Care For Happy Life</p>
             <img
               src={mascot}
