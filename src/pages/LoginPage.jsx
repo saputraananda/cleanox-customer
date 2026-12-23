@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Download, Eye, EyeOff, Lock, Search, User } from 'lucide-react';
+import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import GoogleLogo from '../components/GoogleLogo.jsx';
 import LoginHeroCard from '../components/LoginHeroCard.jsx';
 import PrimaryButton from '../components/PrimaryButton.jsx';
@@ -8,10 +7,10 @@ import { INPUT_CLASS } from '../components/formStyles.js';
 import mascot from '../assets/cleanox-mascot.webp';
 
 const NOT_AVAILABLE_NOTICE = 'Fitur ini akan segera tersedia.';
-const LABEL_CLASS = 'mb-2 block text-[13px] font-bold text-cleanox-ink';
+const LABEL_CLASS = 'mb-2 block text-sm font-semibold text-cleanox-ink';
 const FIELD_ICON_CLASS = 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-cleanox-muted';
-const ACTION_BUTTON_CLASS = 'flex cursor-pointer items-center justify-center gap-2 rounded-[14px] text-sm font-bold';
-const OUTLINE_BUTTON_CLASS = `${ACTION_BUTTON_CLASS} border-[1.5px] bg-white no-underline`;
+const GOOGLE_BUTTON_CLASS =
+  'flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-[#D5DEE9] bg-white text-[15px] font-semibold text-cleanox-ink';
 const MASCOT_SHADOW = { filter: 'drop-shadow(0 12px 16px rgba(0, 0, 0, 0.3))' };
 
 // Tampilan saja: isian dan tombol tidak dikirim ke mana pun dan tidak disimpan.
@@ -29,35 +28,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-cleanox-sheet px-4 pb-28 pt-8">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-cleanox-sheet px-4 pb-28 pt-8 lg:pb-8">
       <div className="flex w-full max-w-[1200px] items-stretch justify-center gap-8">
         <LoginHeroCard />
 
         <div className="w-full max-w-[430px] rounded-3xl bg-white shadow-[0_18px_40px_-16px_rgba(11,47,82,0.35)]">
-          <div
-            className="relative rounded-t-3xl px-7 pb-8 pt-7"
-            style={{ background: 'linear-gradient(165deg, #10426F 0%, #0B2F52 52%, #071F38 100%)' }}
-          >
-            <div className="absolute inset-0 overflow-hidden rounded-t-3xl">
-              <div className="absolute -right-[70px] -top-[60px] h-60 w-60 rounded-full bg-[rgba(124,194,58,0.14)]" />
-              <div className="absolute -bottom-10 -left-[90px] h-[220px] w-[220px] rounded-full bg-white/5" />
+          <div className="relative flex min-h-[112px] flex-col justify-center rounded-t-3xl bg-cleanox-navy px-7 py-7">
+            <div className="relative pr-2">
+              <h1 className="m-0 whitespace-nowrap text-[26px] font-extrabold leading-[1.15] text-white">Welcome to Cleanox</h1>
+              <p className="m-0 mt-2 text-sm text-[#CFE0F0]">Total Care For Happy Life</p>
             </div>
-            <h1 className="relative m-0 whitespace-nowrap text-2xl font-extrabold leading-[1.15] text-white">Welcome to Cleanox</h1>
-            <p className="relative m-0 mt-2 text-sm text-[#CFE0F0]">Total Care For Happy Life</p>
             <img
               src={mascot}
               alt="Maskot kucing Cleanox membawa semprotan dan lap"
-              className="absolute -bottom-6 right-4 z-10 h-auto w-24"
-              style={MASCOT_SHADOW}
+              className="absolute -bottom-[52px] -right-[15px] z-10 h-auto w-32"
             />
           </div>
 
-          <div className="relative border-t-2 border-dashed border-cleanox-line">
+          <div className="relative mt-1 border-t-2 border-dashed border-[#C9D5E3]">
             <span className="absolute -left-2 -top-[9px] h-4 w-4 rounded-full bg-cleanox-sheet" />
             <span className="absolute -right-2 -top-[9px] h-4 w-4 rounded-full bg-cleanox-sheet" />
           </div>
 
-          <div className="px-7 pb-7 pt-6">
+          <div className="px-7 pb-8 pt-7">
             <form onSubmit={handleSubmit} noValidate>
               <label htmlFor="username" className={LABEL_CLASS}>
                 Username atau Email
@@ -71,11 +64,11 @@ export default function LoginPage() {
                   onChange={(event) => setUsername(event.target.value)}
                   placeholder="Masukkan username"
                   autoComplete="username"
-                  className={`${INPUT_CLASS} pl-11 font-semibold`}
+                  className={`${INPUT_CLASS} pl-11`}
                 />
               </div>
 
-              <label htmlFor="password" className={`${LABEL_CLASS} mt-[18px]`}>
+              <label htmlFor="password" className={`${LABEL_CLASS} mt-5`}>
                 Password
               </label>
               <div className="relative">
@@ -87,7 +80,7 @@ export default function LoginPage() {
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Masukkan password"
                   autoComplete="current-password"
-                  className={`${INPUT_CLASS} pl-11 pr-12 font-semibold`}
+                  className={`${INPUT_CLASS} pl-11 pr-12`}
                 />
                 <button
                   type="button"
@@ -108,7 +101,7 @@ export default function LoginPage() {
               <PrimaryButton>Masuk</PrimaryButton>
             </form>
 
-            <div className="my-5 flex items-center gap-3">
+            <div className="my-6 flex items-center gap-3">
               <span className="h-px flex-1 bg-cleanox-line" />
               <span className="text-[11px] font-bold tracking-[0.08em] text-cleanox-muted">ATAU</span>
               <span className="h-px flex-1 bg-cleanox-line" />
@@ -117,26 +110,11 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={showNotAvailableNotice}
-              className={`${OUTLINE_BUTTON_CLASS} h-[52px] w-full border-[#D5DEE9] text-cleanox-ink`}
+              className={GOOGLE_BUTTON_CLASS}
             >
               <GoogleLogo />
               Masuk dengan Google
             </button>
-
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <Link to="/lacak" className={`${OUTLINE_BUTTON_CLASS} h-12 border-cleanox-navy text-cleanox-navy`}>
-                <Search size={16} aria-hidden="true" />
-                Lacak Nota
-              </Link>
-              <button
-                type="button"
-                onClick={showNotAvailableNotice}
-                className={`${ACTION_BUTTON_CLASS} h-12 border-0 bg-cleanox-navy text-white`}
-              >
-                <Download size={16} aria-hidden="true" />
-                Pasang Aplikasi
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -149,7 +127,7 @@ export default function LoginPage() {
         <div className="hidden rounded-full border border-cleanox-line bg-white px-3.5 py-1.5 text-[11px] font-bold text-cleanox-navy shadow-lg sm:block">
           Hai, selamat datang di Cleanox!
         </div>
-        <img src={mascot} alt="" className="h-14 w-auto sm:h-20" style={MASCOT_SHADOW} />
+        <img src={mascot} alt="" className="h-16 w-auto sm:h-24" style={MASCOT_SHADOW} />
       </div>
     </div>
   );
