@@ -3,13 +3,15 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "main": "server/index.js",
   "scripts": {
     "dev": "concurrently \"node server/index.js\" \"vite\"",
     "dev:client": "vite",
     "dev:server": "node server/index.js",
     "build": "vite build",
+    "start": "node server/index.js",
     "preview": "vite preview",
-    "test": "node server/test/serviceSignature.test.mjs && node server/test/imageRequestGuard.test.mjs && node server/test/clientKey.test.mjs && node server/test/config.test.mjs && node server/test/server.test.mjs"
+    "test": "node server/test/serviceSignature.test.mjs && node server/test/imageRequestGuard.test.mjs && node server/test/clientKey.test.mjs && node server/test/config.test.mjs && node server/test/frontend.test.mjs && node server/test/server.test.mjs"
   },
   "dependencies": {
     "dotenv": "^16.6.1",
