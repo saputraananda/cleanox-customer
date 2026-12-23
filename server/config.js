@@ -1,0 +1,49 @@
+import 'dotenv/config';
+
+const REQUIRED_VARIABLES = [
+  'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASS', 'DB_NAME',
+  'ALORA_DB_HOST', 'ALORA_DB_PORT', 'ALORA_DB_USER', 'ALORA_DB_PASS', 'ALORA_DB_NAME',
+  'TRACKING_CODE_SECRET', 'TEST_NOTAS', 'TAKEHOME_PHOTO_SOURCE_URL',
+];
+const DEFAULT_TECHNICIAN_PHOTO_BASE_URL = 'https://api.waschenalora.com';
+const stripTrailingSlashes = (url) => url.replace(/\/+$/, '');
+
+export function normalizeNota(value) {
+  return String(value ?? '').trim().toUpperCase().slice(0, 40);
+}
+
+export function loadConfig(environment = process.env) {
+  const missing = REQUIRED_VARIABLES.filter((name) => !String(environment[name] ?? '').trim());
+  if (missing.length) throw new Error(`Variabel .env belum diisi: ${missing.join(', ')}`);
+
+  const testNotas = environment.TEST_NOTAS.split(',').map(normalizeNota).filter(Boolean);
+  if (testNotas.length !== 2) throw new Error('TEST_NOTAS harus berisi tepat dua nota (1 home service, 1 take home).');
+
+  // jumlah proxy tepercaya di depan server (0 = tidak ada); menentukan cara IP pengunjung dibaca
+  const trustProxyHops = String(environment.TRUST_PROXY_HOPS ?? '').trim() === '' ? 0 : Number(environment.TRUST_PROXY_HOPS);
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0) throw new Error('TRUST_PROXY_HOPS harus bilangan bulat ≥ 0.');
+
+  return {
+    port: Number(environment.PORT) || 8201,
+    trustProxyHops,
+    database: {
+      host: environment.DB_HOST,
+      port: Number(environment.DB_PORT),
+      user: environment.DB_USER,
+      password: environment.DB_PASS,
+      database: environment.DB_NAME,
+    },
+    // database Alora (data karyawan): koneksi hanya-baca kedua
+    aloraDatabase: {
+      host: environment.ALORA_DB_HOST,
+      port: Number(environment.ALORA_DB_PORT),
+      user: environment.ALORA_DB_USER,
+      password: environment.ALORA_DB_PASS,
+      database: environment.ALORA_DB_NAME,
+    },
+    codeSecret: environment.TRACKING_CODE_SECRET,
+    testNotas,
+    takehomePhotoSourceUrl: stripTrailingSlashes(environment.TAKEHOME_PHOTO_SOURCE_URL),
+    technicianPhotoBaseUrl: stripTrailingSlashes(environment.TECHNICIAN_PHOTO_BASE_URL || DEFAULT_TECHNICIAN_PHOTO_BASE_URL),
+  };
+}
