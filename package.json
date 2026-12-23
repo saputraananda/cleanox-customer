@@ -9,7 +9,7 @@
     "dev:server": "node server/index.js",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node server/test/clientKey.test.mjs && node server/test/server.test.mjs"
+    "test": "node server/test/serviceSignature.test.mjs && node server/test/imageRequestGuard.test.mjs && node server/test/clientKey.test.mjs && node server/test/server.test.mjs"
   },
   "dependencies": {
     "dotenv": "^16.6.1",

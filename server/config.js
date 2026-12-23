@@ -3,8 +3,10 @@ import 'dotenv/config';
 const REQUIRED_VARIABLES = [
   'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASS', 'DB_NAME',
   'ALORA_DB_HOST', 'ALORA_DB_PORT', 'ALORA_DB_USER', 'ALORA_DB_PASS', 'ALORA_DB_NAME',
-  'TRACKING_CODE_SECRET', 'TEST_NOTAS', 'TAKEHOME_PHOTO_SOURCE_URL',
+  'TRACKING_CODE_SECRET', 'TEST_NOTAS', 'TAKEHOME_PHOTO_SOURCE_URL', 'CLEANOX_PHOTO_SERVICE_KEY_CURRENT',
 ];
+// sama dengan batas di cleanox-app: kunci yang lebih pendek ditolak di sana (503)
+const MIN_PHOTO_SERVICE_KEY_LENGTH = 32;
 const DEFAULT_TECHNICIAN_PHOTO_BASE_URL = 'https://api.waschenalora.com';
 const stripTrailingSlashes = (url) => url.replace(/\/+$/, '');
 
@@ -15,6 +17,11 @@ export function normalizeNota(value) {
 export function loadConfig(environment = process.env) {
   const missing = REQUIRED_VARIABLES.filter((name) => !String(environment[name] ?? '').trim());
   if (missing.length) throw new Error(`Variabel .env belum diisi: ${missing.join(', ')}`);
+
+  const photoServiceKey = environment.CLEANOX_PHOTO_SERVICE_KEY_CURRENT.trim();
+  if (photoServiceKey.length < MIN_PHOTO_SERVICE_KEY_LENGTH) {
+    throw new Error(`CLEANOX_PHOTO_SERVICE_KEY_CURRENT minimal ${MIN_PHOTO_SERVICE_KEY_LENGTH} karakter.`);
+  }
 
   const testNotas = environment.TEST_NOTAS.split(',').map(normalizeNota).filter(Boolean);
   if (testNotas.length !== 2) throw new Error('TEST_NOTAS harus berisi tepat dua nota (1 home service, 1 take home).');
@@ -43,7 +50,9 @@ export function loadConfig(environment = process.env) {
     },
     codeSecret: environment.TRACKING_CODE_SECRET,
     testNotas,
+    // alamat dasar cleanox-app; foto diminta ke /api/internal/photos/* dengan tanda tangan layanan
     takehomePhotoSourceUrl: stripTrailingSlashes(environment.TAKEHOME_PHOTO_SOURCE_URL),
+    photoServiceKey,
     technicianPhotoBaseUrl: stripTrailingSlashes(environment.TECHNICIAN_PHOTO_BASE_URL || DEFAULT_TECHNICIAN_PHOTO_BASE_URL),
   };
 }

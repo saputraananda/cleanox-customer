@@ -10,6 +10,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LacakNotaPage />} />
           <Route path="/lacak/:nota" element={<TrackingDetailPage />} />
+          <Route path="/lacak" element={<Navigate to="/" replace />} />
+          <Route path="/:nota" element={<LacakNotaPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AppShell>

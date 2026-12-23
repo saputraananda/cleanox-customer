@@ -9,7 +9,7 @@ export default function TrackingDetailPage() {
   const nota = normalizeNota(useParams().nota);
   const data = loadTracking(nota);
   // Hasil tidak ada atau sudah lewat masa simpan: minta pelanggan memasukkan kode lagi.
-  if (!data) return <Navigate to={`/?trackingNo=${encodeURIComponent(nota)}`} replace />;
+  if (!data) return <Navigate to={`/${encodeURIComponent(nota)}`} replace />;
 
   const theme = trackingThemes[data.type];
   const Sheet = data.type === 'take_home' ? TakeHomeSheet : ServiceSheet;

@@ -4,6 +4,8 @@ import { isValidAccessCode, verifyPhotoSignature } from './accessCode.js';
 import { RECEIVED_PHOTO_STAGE, findReceivedPhotoFile, mapHomeService, mapTakeHome } from './trackingMapper.js';
 import { isSafeAvatarPath } from './technicianPhoto.js';
 import { deriveClientKey } from './clientKey.js';
+import { buildSignedPhotoRequest } from './serviceSignature.js';
+import { isImageRequestAllowed } from './imageRequestGuard.js';
 
 const PHOTO_FETCH_TIMEOUT_MS = 15000;
 // Nota tidak ada, di luar allowlist, dan kode salah dijawab sama agar nota yang valid tidak bisa disisir.
@@ -12,8 +14,8 @@ const RATE_LIMIT_MESSAGE = 'Terlalu banyak percobaan.';
 const PHOTO_NOT_FOUND_MESSAGE = 'Foto tidak ditemukan.';
 
 // Mengambil gambar dari sumber foto lalu meneruskannya; semua kegagalan menjadi 404 seragam.
-async function proxyPhotoFromSource(response, sourceUrl) {
-  const upstream = await fetch(sourceUrl, { signal: AbortSignal.timeout(PHOTO_FETCH_TIMEOUT_MS) });
+async function proxyPhotoFromSource(response, sourceUrl, requestHeaders = {}) {
+  const upstream = await fetch(sourceUrl, { headers: requestHeaders, signal: AbortSignal.timeout(PHOTO_FETCH_TIMEOUT_MS) });
   const contentType = upstream.headers.get('content-type') ?? '';
   if (!upstream.ok || !contentType.startsWith('image/')) {
     return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
@@ -28,6 +30,22 @@ export function createTrackingRoutes({ config, repository, limiter, ipLimiter })
     response.set('Cache-Control', 'no-store');
     next();
   });
+
+  // Foto hanya untuk <img> halaman sendiri; dibuka langsung di tab baru dijawab sama dengan foto tidak ada.
+  router.use('/photos', (request, response, next) => {
+    if (isImageRequestAllowed(request.headers)) return next();
+    return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
+  });
+
+  // Foto Take Home dan Home Service diambil dari cleanox-app lewat rute internal bertanda tangan layanan.
+  const proxySignedPhoto = (response, internalFolder, photoFile) => {
+    const { url, headers } = buildSignedPhotoRequest({
+      baseUrl: config.takehomePhotoSourceUrl,
+      path: `/api/internal/photos/${internalFolder}/${encodeURIComponent(photoFile)}`,
+      key: config.photoServiceKey,
+    });
+    return proxyPhotoFromSource(response, url, headers);
+  };
 
   const buildTrackingData = async (transaction) => {
     const items = await repository.findItems(transaction.id);
@@ -86,7 +104,7 @@ export function createTrackingRoutes({ config, repository, limiter, ipLimiter })
       const photoFile = progress && findReceivedPhotoFile(progress);
       if (!photoFile) return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
 
-      return await proxyPhotoFromSource(response, `${config.takehomePhotoSourceUrl}/api/cleanox-takehome/evidence/${encodeURIComponent(photoFile)}`);
+      return await proxySignedPhoto(response, 'takehome', photoFile);
     } catch (error) {
       console.error('foto gagal:', error.message);
       return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
@@ -106,7 +124,7 @@ export function createTrackingRoutes({ config, repository, limiter, ipLimiter })
       const photoFile = transaction && await repository.findPhotoFile(transaction.id, photoId);
       if (!photoFile) return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });
 
-      return await proxyPhotoFromSource(response, `${config.takehomePhotoSourceUrl}/api/cleanox-takehome/task-evidence/${encodeURIComponent(photoFile)}`);
+      return await proxySignedPhoto(response, 'task-evidence', photoFile);
     } catch (error) {
       console.error('foto gagal:', error.message);
       return response.status(404).json({ message: PHOTO_NOT_FOUND_MESSAGE });

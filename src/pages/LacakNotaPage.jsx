@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo.jsx';
 import mascot from '../assets/cleanox-mascot.webp';
@@ -10,8 +10,10 @@ const INPUT_CLASS =
 
 export default function LacakNotaPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [nota, setNota] = useState(searchParams.get('trackingNo') ?? '');
+  // Nomor nota dari alamat (domain/NOMOR_NOTA): bila ada, pelanggan hanya mengisi kode.
+  const { nota: lockedNota } = useParams();
+  const [typedNota, setTypedNota] = useState('');
+  const nota = lockedNota ?? typedNota;
   const [kode, setKode] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -69,15 +71,21 @@ export default function LacakNotaPage() {
             <label htmlFor="nomor-nota" className="mb-2 block text-[13px] font-bold text-cleanox-ink">
               Nomor Nota
             </label>
-            <input
-              id="nomor-nota"
-              type="text"
-              value={nota}
-              onChange={(event) => setNota(event.target.value)}
-              autoComplete="off"
-              autoCapitalize="characters"
-              className={`${INPUT_CLASS} tracking-[0.02em] font-bold`}
-            />
+            {lockedNota ? (
+              <p id="nomor-nota" className="m-0 break-all text-lg font-extrabold tracking-[0.02em] text-cleanox-ink">
+                {normalizeNota(lockedNota)}
+              </p>
+            ) : (
+              <input
+                id="nomor-nota"
+                type="text"
+                value={typedNota}
+                onChange={(event) => setTypedNota(event.target.value)}
+                autoComplete="off"
+                autoCapitalize="characters"
+                className={`${INPUT_CLASS} tracking-[0.02em] font-bold`}
+              />
+            )}
 
             <label htmlFor="kode-pelacakan" className="mb-2 mt-[18px] block text-[13px] font-bold text-cleanox-ink">
               Kode pelacakan
